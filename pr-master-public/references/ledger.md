@@ -1,0 +1,85 @@
+# 本地台账与续跑
+
+## 初始化
+
+从当前 Skill 目录找到 [scripts/ledger.py](../scripts/ledger.py)，在任意目录用其绝对路径调用。下例中的 `ledger.py` 指该脚本。已有任务优先沿用此前的绝对台账路径。默认路径为 `~/.pr-master/github.com/<login>/ledger.json`，登录名按小写归一。宿主沙盒未开放默认位置时，可用 `--path PATH` 指到经授权、跨会话可读写的持久目录。把实际路径写进交接信息。
+
+```text
+python ledger.py --login LOGIN init
+python ledger.py --login LOGIN --path PATH show
+```
+
+按当前实际 GitHub 账号选账。无账号时可公开只读查资料。台账初始化失败时保留旧文件并说明阻塞原因。远端写入依赖可用的持久台账。同一本账只由一个会话执行远端写入；其他会话可以只读检查。脚本的修订号保护本地文件更新。离开会话时保留台账位置，后续无需迁移 Skill 文件。
+
+## 保存任务
+
+```text
+python ledger.py --login LOGIN --path PATH put --revision N --input item.json
+```
+
+每次写前从 `show` 或上次成功返回结果取当前 `revision`。遇到修订冲突先重读当前数据，基于实际状态合并。输入为 UTF-8 JSON 文件，并包含完整任务信息。由脚本管理的 `receipts` 和 `pending_action` 在普通任务更新时由原记录延续。
+
+```json
+{
+  "id": "issue-example-widgets-42",
+  "repo": "example/widgets",
+  "issue": 42,
+  "pr": null,
+  "stage": "S1",
+  "status": "candidate",
+  "verified_at": "2026-12-04T02:00:00Z",
+  "work": null,
+  "next": "等用户选题，然后进入 S2 核对"
+}
+```
+
+`id` 是单条任务的稳定标识。已有关联 issue 时按 `repo + issue` 查重。对已发布记录以 `repo + PR number` 标识远端 PR。`issue` 可为 null。`pr` 已知时存 `number` 和 `url`。`work` 包含绝对工作目录、base/head、已验证版本、证据位置等正在使用的信息。存少量必要的链接和摘要，以免把环境细节、私有资料和凭据带入台账。
+
+候选进 `candidate`，选定后进 `active`，暂缺候选核查证据用 `needs_recheck`。未认领也未动工的候选在改选后可回到候选池。已有 PR 且回读确认后进 `submitted`，合并或关闭进 `merged` 或 `closed`。只有用户明确放弃才标 `abandoned` 并长期去重。等待原因和恢复点放在 `next`，用 `stage` 标明下一道关卡。确认撞单时写明证据并移出候选池。记录中的状态要区分临时缺证据、已提交和永久排除。
+
+用户要求排除某个仓或 issue 时，用 `exclude --revision N --input exclusion.json`。输入包含 `repo`、`reason`，以及可省略的 `issue` 编号。省略或设为 `null` 表示整个仓。例如 `{"repo":"example/widgets","issue":42,"reason":"用户选择跳过此单"}`。本次重新评估前先核对用户意图。
+
+## 写前登记，写后回读
+
+```text
+python ledger.py --login LOGIN --path PATH prepare TASK_ID --revision N --input action.json
+python ledger.py --login LOGIN --path PATH resolve TASK_ID --revision N --action-id ACTION_ID --input receipt.json
+```
+
+等待用户批准后，再在发请求前调用 `prepare`。每项操作使用单独的动作 ID，目标对象写到能在 GitHub 对账的粒度。`approval_ref` 指向可以回读的批准消息或其他可核验授权记录。可以保存获批内容的摘要或指纹。以下示例是开 PR，认领、fork、push、回复或 resolve 均使用各自的 `kind` 和 `target`。
+
+```json
+{
+  "id": "action-open-docs-42-01",
+  "kind": "open_pr",
+  "actor": "example-user",
+  "target": {
+    "repo": "example/widgets",
+    "base": "main",
+    "head": "example-user:docs/fix-example",
+    "head_sha": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "approval_ref": "conversation-approval-reference",
+  "approved_at": "2026-12-04T02:05:00Z",
+  "expected_result": "在指定仓和 base/head 建立用户批准的 PR"
+}
+```
+
+只有 `prepare` 写入成功才发出对应请求。回读确认远端结果后，用 `resolve` 登记证据，再以 `put` 更新任务阶段。例如 `{"outcome":"observed","evidence":"https://github.com/example/widgets/pull/43","result":{"number":43,"url":"https://github.com/example/widgets/pull/43"}}`。如果在两步之间中断，先回读已确认的 `receipts` 并据此补齐 `put`，避免把尚未更新的阶段误判成尚未执行。
+
+| 待确认动作 | 先读取 |
+| --- | --- |
+| 认领或回复 | 对应 issue 或 thread 的评论，核对作者、获批正文、留言起止时间和已知评论 ID。 |
+| fork 或 push | fork 所有者与上游仓关系，或正确远端分支实际 SHA。 |
+| 开 PR | 目标仓所有状态中是否已有匹配的作者、来源仓和 head、base。核对 PR 实际内容与版本。 |
+| 关闭线程或 issue | 具体对象状态，必要时确认对应时间线。 |
+
+超时、断网、进程崩溃和模糊结果一律进入只读对账。已经发生的写入用 `observed` 结账，不再发送。确有证据证明本次动作未发生时，可用 `absent` 记录查询证据，重新查时效和批准后才能再次登记动作。遇到索引延迟、读取不全、多个可能结果或未确认原执行会话是否已结束时，保留待确认并提示恢复条件。读回索引结果仅缺一条记录时，优先核对对象实际状态。
+
+## 台账损坏或只剩链接
+
+```text
+python ledger.py --login LOGIN --path PATH recover
+```
+
+从最近正常快照恢复前先确认账号与路径。原台账无法解析时保留原件。恢复成功后重新查目标 GitHub 对象，原快照之后已经发生的动作仍要对账。没有有效快照时，可用目标 PR 或 issue 链接重新建立最小记录，并标记丢失的本地证据和授权为未核实。若只剩本地未推送补丁，先查原工作区和分支，避免丢失用户的工作。
