@@ -1,5 +1,7 @@
 # pr-master
 
+<img align="right" src="docs/social-preview.png" alt="pr-master. Verify GitHub issues before you code. Prepare pull requests backed by evidence." width="320">
+
 An Agent Skill for open-source contributors. Verify GitHub issues before you start, prepare pull requests backed by evidence, and resume work from a local ledger.
 
 ## Try it in Codex
