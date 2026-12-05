@@ -38,10 +38,10 @@ npx skills add stan270/pr-master --skill pr-master-public -a AGENT -y --copy
 | Agent | `-a` value or manual install | How to invoke | Verification |
 |---|---|---|---|
 | [Codex](https://learn.chatgpt.com/docs/build-skills) | `codex` | `$pr-master-public` | Install and discovery verified. [Offline PR and resume check](https://github.com/stan270/pr-master/pull/1) |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `claude-code` | `/pr-master-public` | Install verified |
-| [Cursor / Grok Build](https://docs.grok.com/build/agents-window/skills) | `cursor` for desktop. For Grok Build Terminal UI, copy the bundle to `.grok/skills/` | Select `/pr-master-public` on desktop, or ask the terminal agent to use the skill by name | Desktop-target install verified |
-| [Antigravity](https://antigravity.google/docs/skills) | `antigravity` or `antigravity-cli` | `/pr-master-public` in the App or CLI TUI | Documented installation |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | Copy the bundle to `.dsh/skills/` or `.agents/skills/` | Ask the agent to use `pr-master-public` by name | Documented installation |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude-code` | `/pr-master-public` | Native discovery verified in Claude Code 2.1.100. Sign-in needed for the live check and ledger resume. |
+| [Cursor / Grok Build](https://docs.grok.com/build/agents-window/skills) | `cursor` for desktop. For Grok Build Terminal UI, copy the bundle to `.grok/skills/` | Select `/pr-master-public` on desktop, or ask the terminal agent to use the skill by name | Desktop-target install verified. Grok Build CLI 2.0.13 discovered the skill in a user skills directory. Sign-in needed for the live check and ledger resume. |
+| [Antigravity](https://antigravity.google/docs/skills) | `antigravity` or `antigravity-cli` | `/pr-master-public` in the App or CLI TUI | Both install targets verified. Native discovery, live GitHub read, and fresh-session ledger resume verified in Antigravity Desktop 2.38.0. |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | Copy the bundle to `.dsh/skills/` or `.agents/skills/` | Ask the agent to use `pr-master-public` by name | Native discovery, live GitHub read, and fresh-session ledger resume verified in DeepSeek Harness 0.2.2-rc.1 on Windows in headless mode. |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | Use `/skills list` to check discovery, then ask for `pr-master-public` by name | Install and discovery verified in a trusted workspace |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `github-copilot` for CLI. For [VS Code Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference), the documented project path is `.github/skills/` | Choose `/pr-master-public` | CLI-target install verified |
 | [OpenCode](https://opencode.ai/docs/skills/) | `opencode` | Ask the agent to use `pr-master-public` | Install verified |
@@ -57,6 +57,8 @@ python -c "from shutil import copytree; copytree('path/to/pr-master-public', '.d
 ```
 
 Installation checks confirm the skill and its supporting files were copied. Discovery, GitHub reads, and ledger resume are reported separately as they are tested. Full workflows require the Git, Python, storage, and GitHub capabilities below.
+
+The December 5, 2026 smoke test used [Waveform Playlist issue #1048](https://github.com/naomiaro/waveform-playlist/issues/1048) and [PR #1053](https://github.com/naomiaro/waveform-playlist/pull/1053). We checked live GitHub state with public GET requests, saved a checkpoint in a disposable local ledger, and recovered the checkpoint and rechecked GitHub in a fresh session.
 
 ## From issue to follow-up
 
