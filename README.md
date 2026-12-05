@@ -27,6 +27,37 @@ Already have an issue? Run `$pr-master-public Check whether I can take this issu
 
 In Waveform Playlist, the author checked a migration spec against the implementation and updated it to reflect shipped behavior. The PR description explains the evidence, records the checks that ran, and notes a local build limitation. The maintainer made a follow-up correction before merging. Open the PR and look for **Evidence** and **Verification**. [Waveform Playlist #1053](https://github.com/naomiaro/waveform-playlist/pull/1053)
 
+## Install and invoke on other agents
+
+The same Agent Skills bundle is used across clients. In the project where you want to use it, replace `AGENT` with the value in the table.
+
+```bash
+npx skills add stan270/pr-master --skill pr-master-public -a AGENT -y --copy
+```
+
+| Agent | `-a` value or manual install | How to invoke | Verification |
+|---|---|---|---|
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `codex` | `$pr-master-public` | Install and discovery verified. [Offline PR and resume check](https://github.com/stan270/pr-master/pull/1) |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude-code` | `/pr-master-public` | Install verified |
+| [Cursor / Grok Build](https://docs.grok.com/build/agents-window/skills) | `cursor` for desktop. For Grok Build Terminal UI, copy the bundle to `.grok/skills/` | Select `/pr-master-public` on desktop, or ask the terminal agent to use the skill by name | Desktop-target install verified |
+| [Antigravity](https://antigravity.google/docs/skills) | `antigravity` or `antigravity-cli` | `/pr-master-public` in the App or CLI TUI | Documented installation |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | Copy the bundle to `.dsh/skills/` or `.agents/skills/` | Ask the agent to use `pr-master-public` by name | Documented installation |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | Use `/skills list` to check discovery, then ask for `pr-master-public` by name | Install and discovery verified in a trusted workspace |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `github-copilot` for CLI. For [VS Code Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference), the documented project path is `.github/skills/` | Choose `/pr-master-public` | CLI-target install verified |
+| [OpenCode](https://opencode.ai/docs/skills/) | `opencode` | Ask the agent to use `pr-master-public` | Install verified |
+| [Kimi Code CLI](https://moonshotai.github.io/kimi-code/en/customization/skills) | `kimi-code-cli` | `/skill:pr-master-public` | Install verified |
+| [Windsurf / Devin Local](https://docs.devin.ai/desktop/devin-local/customizations#skills) | `windsurf` | `/pr-master-public` | Windsurf-target install verified |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `qwen-code` | `/pr-master-public` | Install verified |
+| [Trae CN](https://developer.volcengine.com/articles/7599247471944400923) | `trae-cn` | Select the skill in chat or ask for it by name | Install verified |
+
+For DeepSeek Harness or any manual install, unpack the [release ZIP](https://github.com/stan270/pr-master/releases/tag/v0.2.0) and copy the complete `pr-master-public/` folder into your client's project skill directory. For example, in DeepSeek Harness, run this from the project root after replacing `path/to/pr-master-public` with the extracted folder.
+
+```bash
+python -c "from shutil import copytree; copytree('path/to/pr-master-public', '.dsh/skills/pr-master-public')"
+```
+
+Installation checks confirm the skill and its supporting files were copied. Discovery, GitHub reads, and ledger resume are reported separately as they are tested. Full workflows require the Git, Python, storage, and GitHub capabilities below.
+
 ## From issue to follow-up
 
 Start with a search, a specific issue, or an existing PR. The table shows the full workflow for a new contribution.
@@ -46,9 +77,9 @@ Start with a search, a specific issue, or an existing PR. The table shows the fu
 
 ## Setup and resume
 
-The install command uses `npx`. For a manual install, copy the entire `pr-master-public/` directory into your project’s `.agents/skills/` directory. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [Release ZIP](https://github.com/stan270/pr-master/releases/tag/v0.2.0) · [Setup guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/README.md)
+The install command uses `npx`. For a manual install, copy the entire `pr-master-public/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [Release ZIP](https://github.com/stan270/pr-master/releases/tag/v0.2.0) · [Setup guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/README.md)
 
-The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, run `$pr-master-public Continue my last PR` or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/references/ledger.md)
+The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, invoke `pr-master-public` in your client and ask to continue your last PR, or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/references/ledger.md)
 
 ## 中文快速开始
 
