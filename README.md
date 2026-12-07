@@ -12,6 +12,12 @@ Run this in the project where you want to use the skill.
 npx skills add stan270/pr-master --skill pr-master-public -a codex -y --copy
 ```
 
+For a fixed version, use the v0.2.1 command.
+
+```bash
+npx --yes skills add https://github.com/stan270/pr-master/tree/v0.2.1/pr-master-public --skill pr-master-public -a codex -y --copy
+```
+
 Then paste this into Codex.
 
 ```text
@@ -50,7 +56,7 @@ npx skills add stan270/pr-master --skill pr-master-public -a AGENT -y --copy
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `qwen-code` | `/pr-master-public` | Install verified |
 | [Trae CN](https://developer.volcengine.com/articles/7599247471944400923) | `trae-cn` | Select the skill in chat or ask for it by name | Install verified |
 
-For DeepSeek Harness or any manual install, unpack the [release ZIP](https://github.com/stan270/pr-master/releases/tag/v0.2.0) and copy the complete `pr-master-public/` folder into your client's project skill directory. For example, in DeepSeek Harness, run this from the project root after replacing `path/to/pr-master-public` with the extracted folder.
+For DeepSeek Harness or any manual install, unpack the [v0.2.1 ZIP](https://github.com/stan270/pr-master/releases/download/v0.2.1/pr-master-public.zip) and copy the complete `pr-master-public/` folder into your client's project skill directory. For example, in DeepSeek Harness, run this from the project root after replacing `path/to/pr-master-public` with the extracted folder.
 
 ```bash
 python -c "from shutil import copytree; copytree('path/to/pr-master-public', '.dsh/skills/pr-master-public')"
@@ -79,7 +85,7 @@ Start with a search, a specific issue, or an existing PR. The table shows the fu
 
 ## Setup and resume
 
-The install command uses `npx`. For a manual install, copy the entire `pr-master-public/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [Release ZIP](https://github.com/stan270/pr-master/releases/tag/v0.2.0) · [Setup guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/README.md)
+The install command uses `npx`. For a manual install, copy the entire `pr-master-public/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [v0.2.1 ZIP](https://github.com/stan270/pr-master/releases/download/v0.2.1/pr-master-public.zip) · [Setup guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/README.md)
 
 The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, invoke `pr-master-public` in your client and ask to continue your last PR, or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/references/ledger.md)
 
