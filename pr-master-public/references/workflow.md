@@ -22,9 +22,9 @@ GitHub CLI 可用 `gh api user --hostname github.com --jq .login` 核对当前�
 | S9 评审和 CI | 先读实际 CI 状态和日志，区分待维护者批准、基础设施异常、flaky 和真实失败。阅读具体评审线程，必要时按已授权范围修复并复跑。回复在对应线程给出证据，逐条批准。评审者通常关闭人工线程，贡献者关闭需仓规允许和单独批准，并前后核对线程状态。 |
 | S10 收尾 | 读取 GitHub 实际 PR 状态，核对预期随合并关闭的关联 issue。确认 `merged` 或 `closed` 后再写回。有未关闭的关联 issue 时如实反馈。维护者评审或合并尚未完成时保存等待原因和入口。 |
 
-目标分支规则可用 [GitHub REST 规则查询](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch)。PR 信息可用 `gh pr view PR --repo OWNER/REPO --json number,url,state,mergedAt,author,baseRefName,headRefName,headRefOid,statusCheckRollup` 起步，评审线程单独查对应线程。检查结果应与被审查的版本对应。用户要求持续跟进且当前会话仍可运行时，按约定继续查状态。中途退出后，以台账和实时 GitHub 状态接回
+目标分支规则可用 [GitHub REST 规则查询](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch)。PR 信息可用 `gh pr view PR --repo OWNER/REPO --json number,url,state,mergedAt,author,baseRefName,headRefName,headRefOid,statusCheckRollup` 起步，评审线程单独查对应线程。检查结果应与被审查的版本对应。用户要求持续跟进且当前会话仍可运行时，按约定继续查状态。中途退出后，以台账和实时 GitHub 状态接回。
 
-跟进节奏：维护者多为志愿者，无回复先按等待类型分档——等维护者批准 CI 运行的，提交满 1 周可首次跟进；CI 全绿只差批准的，约 1 周；普通等评审的，1–2 周内不催，大仓与单人维护仓取上限。刚提交数日内的、或己方刚回复过意见的，从最后一次己方动作重新计时。同一 PR 只跟进一次，第二次间隔至少 7 天。跟进内容须带新的现状信息（如 CI 状态、与目标分支的冲突情况、愿意按维护者偏好调整），不发只有「please review」的内容；跟进前先核对 CI 与冲突状态，未通过先修复。跟进评论按对外动作逐项批准后才发；已合并、已关闭或维护者已回复的不再跟进，只记录状态。。
+跟进节奏：维护者多为志愿者，无回复先按等待类型分档——等维护者批准 CI 运行的，提交满 1 周可首次跟进；CI 全绿只差批准的，约 1 周；普通等评审的，1–2 周内不催，大仓与单人维护仓取上限。刚提交数日内的、或己方刚回复过意见的，从最后一次己方动作重新计时。同一 PR 只跟进一次，第二次间隔至少 7 天。跟进内容须带新的现状信息（如 CI 状态、与目标分支的冲突情况、愿意按维护者偏好调整），不发只有「please review」的内容；跟进前先核对 CI 与冲突状态，未通过先修复。跟进评论按对外动作逐项批准后才发；已合并、已关闭或维护者已回复的不再跟进，只记录状态。
 
 ## 接回已有任务
 
