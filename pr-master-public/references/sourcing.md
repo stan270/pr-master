@@ -24,4 +24,6 @@
 
 CLI 读取入口可用 `gh issue view ISSUE --repo OWNER/REPO --json number,url,state,assignees,comments`，必要时另以 `gh api --paginate 'repos/OWNER/REPO/issues/ISSUE/timeline'` 查完整时间线，或读取页面 Development。用 `gh search prs` 查关键词，再进入实际 PR 核对范围。查询不全时保留待核实状态，相关写入等证据补全。认领、首次 push 与开 PR 前按[执行与收尾](workflow.md)再查。
 
+开工验真还包括 AI 政策核查：候选先过本地 AI 政策登记（见[AI 政策核查与登记](ai-policy.md)），登记为禁止档的直接跳过、不进入验真。未登记的仓在验真时一并查清并定档：查 CONTRIBUTING、专门的 AI 政策文件、PR 模板与 AGENTS 等仓内指引，并顺着其中的链接查项目发布在仓外的贡献规则页。定档结果（禁止／披露／条件欢迎／无政策）写入验真结论；未定档视为验真未完成，不得认领或动手。新查的仓当场回填登记，之后同仓复用，政策文件改版时重查。
+
 [GitHub CLI issue 查询](https://cli.github.com/manual/gh_issue_view) · [GitHub CLI PR 搜索](https://cli.github.com/manual/gh_search_prs) · [GitHub issue 时间线](https://docs.github.com/en/rest/issues/timeline)
