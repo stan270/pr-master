@@ -76,6 +76,24 @@ python ledger.py --login LOGIN --path PATH resolve TASK_ID --revision N --action
 
 超时、断网、进程崩溃和模糊结果一律进入只读对账。已经发生的写入用 `observed` 结账，不再发送。确有证据证明本次动作未发生时，可用 `absent` 记录查询证据，重新查时效和批准后才能再次登记动作。遇到索引延迟、读取不全、多个可能结果或未确认原执行会话是否已结束时，保留待确认并提示恢复条件。读回索引结果仅缺一条记录时，优先核对对象实际状态。
 
+## 标准生命周期模板
+
+一条任务从候选到提交的四步写入，照抄改值即可（`LOGIN` 为台账账号，`N` 为最近一次成功读取的 revision）：
+
+```text
+# 1) 建条目（候选过验真、进入实现）
+{"id":"OWNER/REPO#123","repo":"OWNER/REPO","issue":123,"stage":"S4","status":"active","branch":"fix/xxx","summary":"一句话任务与验真结论","next":"实现与本地验证"}
+
+# 2) 远端写入前 prepare 登记动作（字段见上文示例：id/kind/actor/target/approval_ref/approved_at/expected_result）
+
+# 3) 写入后回读核实，resolve 结账：outcome 只许 observed / absent，附回读证据
+
+# 4) 结为 submitted（必须带 pr 对象，缺了校验不过）
+{"id":"OWNER/REPO#123","repo":"OWNER/REPO","issue":123,"stage":"S9","status":"submitted","branch":"fix/xxx","head_sha":"<sha>","pr":{"number":456,"url":"https://github.com/OWNER/REPO/pull/456"},"summary":"提交与验收摘要","next":"巡检跟进 CI 与评审"}
+```
+
+每次写前先读取当前 revision，写后确认无错误再继续；revision 冲突就重读合并，不手工改台账文件、不绕过锁定。
+
 ## 台账损坏或只剩链接
 
 ```text

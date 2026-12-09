@@ -50,5 +50,6 @@ compatibility: 需要 Git、Python 3.10+ 标准库、持久可写目录和 GitHu
 - [搜集与选题](references/sourcing.md)负责 S0–S2 的入口、筛选与实时核对。
 - [执行与收尾](references/workflow.md)负责 S2–S10、身份核验、外部写入和断点接手。
 - [台账与续跑](references/ledger.md)负责初始化、检查点、待确认动作与恢复命令。
+- [派发与验收](references/agent-dispatch.md)负责把质检、实现与返修派给执行 Agent 时的任务书骨架、结论行关卡与独立验收。
 - [AI 政策核查与登记](references/ai-policy.md)负责开工前的 AI 政策定档、四档处置与本地登记表维护。
 - [选档、自审与证据](references/review-and-evidence.md)负责 P0–P3、自审和正文。
