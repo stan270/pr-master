@@ -1,37 +1,58 @@
 # pr-master
 
-<img align="right" src="docs/social-preview.png" alt="pr-master. Verify GitHub issues before you code. Prepare pull requests backed by evidence." width="320">
+**An open issue is not an available issue.**
 
-An Agent Skill for open-source contributors. Verify GitHub issues before you start, prepare pull requests backed by evidence, and resume work from a local ledger.
+pr-master is an Agent Skill that checks whether a GitHub issue is actually worth starting before your agent writes code, posts a claim, or opens a pull request.
 
-## Try it in Codex
+It stops the workflow when the evidence says stop:
 
-Run this in the project where you want to use the skill.
+- another contributor or pull request already covers the issue, including closed or merged work that is easy to miss from the issue page;
+- maintainer comments, the issue timeline, or the target branch show that the problem has already been handled;
+- the repository prohibits AI-assisted contributions, or its disclosure and participation conditions have not been met;
+- external contributors cannot create pull requests in that repository.
+
+If the issue passes, pr-master carries the same evidence discipline through the fix: repository rules first, reproduction before changes, checks tied to the actual commit, unverified items stated plainly, and a local ledger that can resume the work in a fresh session.
+
+This is not a bulk-PR generator. Searches and verification are read-only. Claims, pushes, pull requests, and review replies require your approval or an explicit, scoped authorization.
+
+## Try a read-only check
+
+Install the skill for Codex in the project where you want to use it:
 
 ```bash
 npx skills add stan270/pr-master --skill pr-master-public -a codex -y --copy
 ```
 
-For a fixed version, use the v0.2.1 command.
-
-```bash
-npx --yes skills add https://github.com/stan270/pr-master/tree/v0.2.1/pr-master-public --skill pr-master-public -a codex -y --copy
-```
-
-Then paste this into Codex.
+Then give Codex an issue you are considering:
 
 ```text
-$pr-master-public Find one small documentation issue in an active open-source
-repository. Check whether it is still open, whether anyone is working on it,
-and whether a pull request already covers it. Show me the evidence links and
-when you checked. Use GitHub read access only.
+$pr-master-public Check whether I can take this issue: <issue URL>
+Use GitHub read access only. Check overlapping open, closed, and merged
+pull requests, the issue timeline and comments, the repository's AI
+contribution policy, and whether external contributors can open PRs.
+Return a GO or STOP verdict with evidence links and the time checked.
 ```
 
-Already have an issue? Run `$pr-master-public Check whether I can take this issue: <issue URL>`.
+The result is a decision, not a pile of search results:
 
-## A real PR example
+```text
+Verdict: STOP
+Why: A merged pull request already implements this issue; the issue was
+left open.
+Evidence: <issue timeline> · <merged PR> · <maintainer comment>
+AI policy: Disclosure required
+PR access: Open to external contributors
+Checked: <date and time>
+Next step: Do not claim or implement this issue.
+```
 
-In Waveform Playlist, the author checked a migration spec against the implementation and updated it to reflect shipped behavior. The PR description explains the evidence, records the checks that ran, and notes a local build limitation. The maintainer made a follow-up correction before merging. Open the PR and look for **Evidence** and **Verification**. [Waveform Playlist #1053](https://github.com/naomiaro/waveform-playlist/pull/1053)
+No issue yet? Ask pr-master to find candidates first. It still has to verify the selected issue before any claim or code change.
+
+## One merged example
+
+[Waveform Playlist #1053](https://github.com/naomiaro/waveform-playlist/pull/1053) shows the evidence format in a real merged PR: what was checked, which tests ran, and which local build limitation remained. The maintainer also made a follow-up correction before merging, and the PR keeps that history visible.
+
+That example demonstrates the workflow, not a merge rate. pr-master cannot make a repository accept a change; it is designed to prevent avoidable collisions, policy violations, and unsupported claims before they reach a maintainer.
 
 ## Install and invoke on other agents
 
@@ -73,7 +94,7 @@ Start with a search, a specific issue, or an existing PR. The table shows the fu
 | Stage | What happens |
 |---|---|
 | **S0–S1 · Find and shortlist** | Search GitHub with read access. Recommend candidates with links, reasons they fit, and current repository activity. |
-| **S2 · Verify** | Recheck the issue status, claims, maintainer comments, and overlapping PRs. Inspect the target branch when relevant. |
+| **S2 · Verify** | Recheck the issue status and claims, read all comments and timeline cross-references, and search the target repository by issue number for overlapping open, closed, and merged PRs. Inspect the target branch when relevant. |
 | **S3 · Check the rules** | Read the repository’s contribution, branch, and CI requirements. If a claim comment is needed, draft it for approval and recheck the issue before posting. |
 | **S4 · Reproduce and fix** | Reproduce the issue where applicable, make a scoped change, and capture a baseline when the change calls for one. |
 | **S5 · Run checks** | Run the applicable local tests and checks. Record anything that still needs remote CI. |
@@ -86,6 +107,12 @@ Start with a search, a specific issue, or an existing PR. The table shows the fu
 ## Setup and resume
 
 The install command uses `npx`. For a manual install, copy the entire `pr-master-public/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [v0.2.1 ZIP](https://github.com/stan270/pr-master/releases/download/v0.2.1/pr-master-public.zip) · [Setup guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/README.md)
+
+To pin the Codex install to v0.2.1, run this command.
+
+```bash
+npx --yes skills add https://github.com/stan270/pr-master/tree/v0.2.1/pr-master-public --skill pr-master-public -a codex -y --copy
+```
 
 The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, invoke `pr-master-public` in your client and ask to continue your last PR, or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/pr-master-public/references/ledger.md)
 
