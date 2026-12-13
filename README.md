@@ -46,7 +46,9 @@ Checked: <date and time>
 Next step: Do not claim or implement this issue.
 ```
 
-No issue yet? Ask pr-master to find candidates first. It still has to verify the selected issue before any claim or code change.
+Looking for an existing issue? Ask pr-master to find candidates first. It still has to verify the selected issue before any claim or code change.
+
+If you want to try out small projects and don’t have an issue yet, start with [Repo Gardener](https://github.com/stan270/repo-gardener). Once you’ve confirmed the issue and the maintainer welcomes a PR, bring the issue back to pr-master.
 
 ## One merged example
 

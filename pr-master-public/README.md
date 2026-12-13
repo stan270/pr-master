@@ -10,6 +10,8 @@
 
 ## 开第一单或恢复进度
 
+还没有现成的 issue，想主动试用小项目，可以先用 [Repo Gardener](https://github.com/stan270/repo-gardener)。确认问题且维护者欢迎提交 PR 后，再把 issue 交给 pr-master。
+
 - `$pr-master-public 帮我找一个适合的 GitHub issue，先给我几个有证据的候选。`
 - `$pr-master-public 帮我做这个 issue：https://github.com/OWNER/REPO/issues/123。`
 - `$pr-master-public 继续上一单。` 也可附 PR 链接或此前给出的台账绝对路径。
