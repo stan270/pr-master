@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local checkpoints for pr-master-public. This program never calls GitHub."""
+"""Local checkpoints for pr-master. This program never calls GitHub."""
 
 import argparse
 from contextlib import contextmanager

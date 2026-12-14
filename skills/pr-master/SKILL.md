@@ -1,5 +1,6 @@
 ---
-name: pr-master-public
+name: pr-master
+license: MIT
 description: 完成开源 GitHub PR 流程，可由单个 Agent 全程执行，也可按角色分工由多个 Agent 协作。用于找 issue、筛选候选、接手指定 issue 或已有 PR、修复和验证、自审、起草及获批发布 PR、跟进评审和 CI、收尾或恢复未完成任务。用本地台账记录同一账号的任务和待确认 GitHub 写入。
 compatibility: 需要 Git、Python 3.10+ 标准库、持久可写目录和 GitHub 读取能力。对外写入需要可核验的执行身份、相应权限和用户授权。
 ---
