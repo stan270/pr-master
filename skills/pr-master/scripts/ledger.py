@@ -13,8 +13,10 @@ import tempfile
 
 
 SCHEMA_VERSION = 1
-ACTIVE = {"candidate", "active", "needs_recheck", "submitted", "blocked"}
-TERMINAL = {"merged", "closed", "abandoned"}
+ACTIVE = {"candidate", "active", "needs_recheck", "submitted", "issue_submitted", "blocked"}
+TERMINAL = {"merged", "closed", "issue_closed", "abandoned"}
+ISSUE_STATUSES = ("issue_submitted", "issue_closed")
+TRUST_FIELDS = ("layer", "channel", "channel_evidence", "prior_interaction", "investment_gate", "outcome")
 LOGIN = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?")
 REPO = re.compile(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+")
 STAGE = re.compile(r"S(?:[0-9]|10)")
@@ -80,6 +82,8 @@ def validate_item(item, login):
     require(isinstance(status, str) and status in ACTIVE | TERMINAL, "unknown task status")
     issue, pr = item.get("issue"), item.get("pr")
     require(issue is None or number(issue), "issue must be null or a positive issue number")
+    require(status not in ISSUE_STATUSES or issue is not None,
+            "issue_submitted and issue_closed tasks require an issue")
     if pr is not None:
         require(isinstance(pr, dict) and number(pr.get("number")) and nonempty(pr.get("url")),
                 "pr requires number and url")
@@ -252,6 +256,40 @@ def parse_input(source):
     return json.loads(Path(source).read_text(encoding="utf-8-sig"))
 
 
+def check_issue_assignment(items, value, *, observed_issue=None):
+    repo = value.get("repo")
+    resolving = observed_issue is not None
+    issue = observed_issue if resolving else value.get("issue")
+    if not number(issue) or not repo_name(repo):
+        return
+    repo = repo.lower()
+    check_pending = not resolving and value.get("status") in ISSUE_STATUSES
+    already_assigned = False
+    pending_ids = []
+    for item in items:
+        if item["repo"].lower() != repo:
+            continue
+        same_task = item["id"] == value.get("id")
+        if same_task:
+            already_assigned = item.get("issue") == issue
+        elif resolving and item.get("issue") == issue:
+            raise LedgerError(f"task already records {repo}#{issue}; reuse task id {item['id']!r}")
+        for receipt in item.get("receipts", []):
+            recorded = receipt.get("result", {}).get("issue")
+            if number(recorded) and recorded == issue:
+                if not same_task:
+                    raise LedgerError(f"receipt already records {repo}#{issue}; reuse task id {item['id']!r}")
+                if receipt["outcome"] == "observed":
+                    already_assigned = True
+        # A pending action with no confirmed number only blocks first claims.
+        pending = item.get("pending_action")
+        if check_pending and not same_task and pending and pending["kind"] == "open_issue":
+            pending_ids.append(item["id"])
+    if pending_ids and not already_assigned:
+        raise LedgerError(f"pending open_issue in {repo} on {', '.join(pending_ids)}; "
+                          "reconcile and reuse the original task id")
+
+
 def put_item(items, value):
     require(isinstance(value, dict), "put expects a task object")
     previous = next((item for item in items if item["id"] == value.get("id")), None)
@@ -261,9 +299,13 @@ def put_item(items, value):
     require(value.get("pending_action") is None and value.get("receipts", []) in ([], receipts),
             "put cannot change pending actions or receipts; use prepare or resolve")
     value.update(pending_action=None, receipts=receipts)
+    check_issue_assignment(items, value)
     if previous is None:
         items.append(value)
     else:
+        for field in TRUST_FIELDS:
+            if field in previous:
+                value.setdefault(field, previous[field])
         items[items.index(previous)] = value
 
 
@@ -293,6 +335,11 @@ def change_action(args, data, value, login):
     if not pending or pending["id"] != args.action_id:
         raise LedgerError("pending action id does not match; re-read the ledger")
     validate_receipt(value)
+    # Older receipts may lack the issue number, so enforce it only at resolve time.
+    if pending["kind"] == "open_issue" and value["outcome"] == "observed":
+        issue = value.get("result", {}).get("issue")
+        require(number(issue), "observed open_issue requires result.issue to be a positive integer")
+        check_issue_assignment(data["items"], item, observed_issue=issue)
     item.setdefault("receipts", []).append(dict(value, action=pending, confirmed_at=now()))
     item["pending_action"] = None
 

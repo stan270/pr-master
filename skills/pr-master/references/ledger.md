@@ -37,6 +37,8 @@ python ledger.py --login LOGIN --path PATH put --revision N --input item.json
 
 候选进 `candidate`，选定后进 `active`，暂缺候选核查证据用 `needs_recheck`。未认领也未动工的候选在改选后可回到候选池。已有 PR 且回读确认后进 `submitted`，合并或关闭进 `merged` 或 `closed`。只有用户明确放弃才标 `abandoned` 并长期去重。等待原因和恢复点放在 `next`，用 `stage` 标明下一道关卡。确认撞单时写明证据并移出候选池。记录中的状态要区分临时缺证据、已提交和永久排除。
 
+自有发现未提交前用稳定本地 id，提交拿到 issue 编号后仍沿用原 id、只补 `issue` 字段，绝不换成编号 id 拆账。`issue_submitted` 和 `issue_closed` 必须带 issue 编号、不要求 PR；维护者自修用 `issue_closed`＋`outcome: maintainer_fixed` 结案。`submitted / merged / closed` 仍是 PR 状态，必须带 PR。信任优先字段（新条目必填，旧条目下次触碰时补）：`layer`（relationship / new_project / large_repo_opportunity）、`channel`（A/B/C/D）、`channel_evidence`（证据链接与查证日期）、`prior_interaction`（本人既往合并或实质回应；没有写 none）、`investment_gate`（issue_only / awaiting_response / pr_approved / do_not_submit）、`outcome`（substantive_response / confirmed / maintainer_fixed / invited_fix / merged / closed / silent，未终态可省略）。更新既有条目时若新 JSON 省略这些字段，脚本自动保留旧值。不要把机器人评论记成维护者回应。
+
 用户要求排除某个仓或 issue 时，用 `exclude --revision N --input exclusion.json`。输入包含 `repo`、`reason`，以及可省略的 `issue` 编号。省略或设为 `null` 表示整个仓。例如 `{"repo":"example/widgets","issue":42,"reason":"用户选择跳过此单"}`。本次重新评估前先核对用户意图。
 
 ## 写前登记，写后回读
@@ -65,7 +67,7 @@ python ledger.py --login LOGIN --path PATH resolve TASK_ID --revision N --action
 }
 ```
 
-只有 `prepare` 写入成功才发出对应请求。回读确认远端结果后，用 `resolve` 登记证据，再以 `put` 更新任务阶段。例如 `{"outcome":"observed","evidence":"https://github.com/example/widgets/pull/43","result":{"number":43,"url":"https://github.com/example/widgets/pull/43"}}`。如果在两步之间中断，先回读已确认的 `receipts` 并据此补齐 `put`，避免把尚未更新的阶段误判成尚未执行。
+只有 `prepare` 写入成功才发出对应请求。回读确认远端结果后，用 `resolve` 登记证据，再以 `put` 更新任务阶段。例如 `{"outcome":"observed","evidence":"https://github.com/example/widgets/pull/43","result":{"number":43,"url":"https://github.com/example/widgets/pull/43"}}`。如果在两步之间中断，先回读已确认的 `receipts` 并据此补齐 `put`，避免把尚未更新的阶段误判成尚未执行。`open_issue` 的 observed 回执另须带 `result.issue` 正整数，脚本据此防拆账。
 
 | 待确认动作 | 先读取 |
 | --- | --- |
@@ -90,6 +92,8 @@ python ledger.py --login LOGIN --path PATH resolve TASK_ID --revision N --action
 
 # 4) 结为 submitted（必须带 pr 对象，缺了校验不过）
 {"id":"OWNER/REPO#123","repo":"OWNER/REPO","issue":123,"stage":"S9","status":"submitted","branch":"fix/xxx","head_sha":"<sha>","pr":{"number":456,"url":"https://github.com/OWNER/REPO/pull/456"},"summary":"提交与验收摘要","next":"巡检跟进 CI 与评审"}
+# 4b) issue-only 结账（沿用稳定本地 id，只补 issue 编号，不要求 PR）
+{"id":"local-example-widgets-bug-1","repo":"example/widgets","issue":42,"stage":"S9","status":"issue_submitted","layer":"new_project","channel":"C","channel_evidence":"证据链接与查证日期","prior_interaction":"none","investment_gate":"awaiting_response","summary":"一句话问题与验真结论","next":"等维护者对本条实质回应"}
 ```
 
 每次写前先读取当前 revision，写后确认无错误再继续；revision 冲突就重读合并，不手工改台账文件、不绕过锁定。
