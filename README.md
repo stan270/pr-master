@@ -85,7 +85,7 @@ On December 14, 2026, we installed `pr-master` in six separate Git projects with
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `qwen-code` | `/pr-master` | — | Install verified |
 | [Trae CN](https://developer.volcengine.com/articles/7599247471944400923) | `trae-cn` | Select the skill in chat or ask for it by name | — | Install verified |
 
-For DeepSeek Harness or any manual install, unpack the [v0.3.0 ZIP](https://github.com/stan270/pr-master/releases/download/v0.3.0/pr-master.zip) and copy the complete `pr-master/` folder into your client's project skill directory. For example, in DeepSeek Harness, run this from the project root after replacing `path/to/pr-master` with the extracted folder.
+For DeepSeek Harness or any manual install, unpack the [v0.3.1 ZIP](https://github.com/stan270/pr-master/releases/download/v0.3.1/pr-master.zip) and copy the complete `pr-master/` folder into your client's project skill directory. For example, in DeepSeek Harness, run this from the project root after replacing `path/to/pr-master` with the extracted folder.
 
 ```bash
 python -c "from shutil import copytree; copytree('path/to/pr-master', '.dsh/skills/pr-master')"
@@ -114,12 +114,12 @@ Start with a search, a specific issue, or an existing PR. The table shows the fu
 
 ## Setup and resume
 
-Install with `gh` or `npx`. For a manual install from a checkout, copy the entire `skills/pr-master/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [v0.3.0 ZIP](https://github.com/stan270/pr-master/releases/download/v0.3.0/pr-master.zip) · [Setup guide](https://github.com/stan270/pr-master/blob/main/skills/pr-master/README.md)
+Install with `gh` or `npx`. For a manual install from a checkout, copy the entire `skills/pr-master/` directory to the project skill directory documented for your client. The full workflow requires Git, Python 3.10+, GitHub access, and a writable directory that persists between sessions. [v0.3.1 ZIP](https://github.com/stan270/pr-master/releases/download/v0.3.1/pr-master.zip) · [Setup guide](https://github.com/stan270/pr-master/blob/main/skills/pr-master/README.md)
 
-To pin the Codex install to v0.3.0, run this command.
+To pin the Codex install to v0.3.1, run this command.
 
 ```bash
-npx --yes skills add https://github.com/stan270/pr-master/tree/v0.3.0/skills/pr-master --skill pr-master -a codex -y --copy
+npx --yes skills add https://github.com/stan270/pr-master/tree/v0.3.1/skills/pr-master --skill pr-master -a codex -y --copy
 ```
 
 The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, invoke `pr-master` in your client and ask to continue your last PR, or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/skills/pr-master/references/ledger.md)
