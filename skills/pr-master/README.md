@@ -1,25 +1,27 @@
-# pr-master 公开版
+# pr-master public edition
 
-用同一个 Agent 完成 GitHub 开源贡献。从搜集 issue、开工验真、修复和自审，到提交 PR、跟进评审与 CI、记录合并或关闭结果。中断后可用本地台账或 PR 链接恢复。
+Optional Chinese translation · [中文使用说明](README.zh-CN.md)
 
-## 安装
+Use one agent for a GitHub open-source contribution, from finding issues and verifying them before starting through fixes, self-review, PR submission, review and CI follow-up, and recording a merge or closure. After an interruption, resume from the local ledger or a PR link.
 
-1. 解压 `pr-master.zip`，保留完整的 `pr-master/` 目录。在 Codex 中，把它放到工作目录的 `.agents/skills/` 下，最终路径是 `.agents/skills/pr-master/SKILL.md`。其他支持 Agent Skills 的宿主按各自的目录规则安装。安装和调用方式见 [Codex 文档](https://learn.chatgpt.com/docs/build-skills) 和 [Agent Skills 规范](https://agentskills.io/specification)。
-2. 准备 Python 3.10+、Git，以及可访问 `github.com` 的工具。完整流程还需要一个可持久保存的工作目录。使用 GitHub CLI 时，从自己的会话运行 `gh auth login --hostname github.com` 完成登录，并确认 Git 的推送凭据使用同一账号。[GitHub CLI 登录说明](https://cli.github.com/manual/gh_auth_login)
-3. 在 Codex 中显式调用 `$pr-master`。如果技能列表还未刷新，重开该工作目录中的会话。公开版现名为 `pr-master`，与本机另装的同名个人版会冲突。
+## Installation
 
-## 开第一单或恢复进度
+1. Unpack `pr-master.zip` and keep the complete `pr-master/` directory. For Codex, place it under `.agents/skills/` in the working directory so the final path is `.agents/skills/pr-master/SKILL.md`. For other hosts supporting Agent Skills, follow their directory conventions. For installation and invocation, see the [Codex documentation](https://learn.chatgpt.com/docs/build-skills) and [Agent Skills specification](https://agentskills.io/specification).
+2. Have Python 3.10+, Git, and tools that can access `github.com` ready. The full workflow also requires a persistent working directory. When using GitHub CLI, sign in from your own session with `gh auth login --hostname github.com` and confirm that Git push credentials use the same account. [GitHub CLI login instructions](https://cli.github.com/manual/gh_auth_login)
+3. Invoke `$pr-master` explicitly in Codex. If the skills list has yet to refresh, reopen the session in that working directory. The public edition is now called `pr-master` and will conflict with a separately installed personal edition of the same name on your machine.
 
-还没有现成的 issue，想主动试用小项目，可以先用 [Repo Gardener](https://github.com/stan270/repo-gardener)。确认问题且维护者欢迎提交 PR 后，再把 issue 交给 pr-master。
+## Start your first task or resume work
 
-- `$pr-master 帮我找一个适合的 GitHub issue，先给我几个有证据的候选。`
-- `$pr-master 帮我做这个 issue：https://github.com/OWNER/REPO/issues/123。`
-- `$pr-master 继续上一单。` 也可附 PR 链接或此前给出的台账绝对路径。
+If you have no issue yet and want to try small projects proactively, start with [Repo Gardener](https://github.com/stan270/repo-gardener). Once you confirm the problem and the maintainer welcomes a PR, bring the issue to pr-master.
 
-首次用已核验账号启动时，Agent 会初始化台账。默认路径是 `~/.pr-master/github.com/<login>/ledger.json`。宿主限制该目录时，使用你确认的持久目录，之后沿用首次给出的绝对路径。台账在安装目录和目标仓之外，升级时替换整个技能目录即可继续用同一份账。
+- `$pr-master Find a suitable GitHub issue for me. Show me a few candidates with evidence first.`
+- `$pr-master Help me work on this issue: https://github.com/OWNER/REPO/issues/123.`
+- `$pr-master Continue my last task.` You can also include the PR link or the absolute ledger path provided earlier.
 
-Agent 会在外部写入前核对实际身份、目标和授权。响应中断时，恢复先回读实际评论、分支或 PR 结果，再处理待确认动作。若当前宿主只具备 GitHub 读取权限，可以先做搜集和状态核对。维护者的评审时点由目标仓决定，关闭会话后可重新调用技能续跑。
+The agent initializes the ledger on first use with a verified account. The default path is `~/.pr-master/github.com/<login>/ledger.json`. If the host restricts that directory, use a persistent directory you confirm and keep using the absolute path provided the first time. The ledger lives outside the installation directory and target repository, so you can replace the entire skill directory on upgrade and keep using the same ledger.
 
-开始前可查看 [技能入口](SKILL.md)；台账 helper 自带 `--help`，仅操作本地文件。
+Before external writes, the agent verifies the actual identity, target, and authorization. If a response is interrupted, recovery first reads back the actual comment, branch, or PR result before handling pending actions. With only GitHub read access on the current host, you can start with discovery and status checks. Review timing depends on the target repository. After closing the session, invoke the skill again to resume.
 
-更新或分发前可以按[固定回归场景](references/benchmark.md)验收。
+Before starting, you can read the [skill entry point](SKILL.md). The ledger helper provides `--help` and operates only on local files.
+
+Before updating or distributing, you can check against the [fixed regression scenarios](references/benchmark.md).

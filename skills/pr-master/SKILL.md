@@ -1,73 +1,73 @@
 ---
 name: pr-master
 license: MIT
-description: 完成开源 GitHub PR 流程，可由单个 Agent 全程执行，也可按角色分工由多个 Agent 协作。用于找 issue、筛选候选、接手指定 issue 或已有 PR、修复和验证、自审、起草及获批发布 PR、跟进评审和 CI、收尾或恢复未完成任务。用本地台账记录同一账号的任务和待确认 GitHub 写入。
-compatibility: 需要 Git、Python 3.10+ 标准库、持久可写目录和 GitHub 读取能力。对外写入需要可核验的执行身份、相应权限和用户授权。
+description: Complete the open-source GitHub PR workflow with one agent throughout or multiple agents collaborating by role. Use to find issues, shortlist candidates, take on a specified issue or existing PR, fix and verify, self-review, draft and publish PRs with approval, follow up on review and CI, wrap up, or resume unfinished tasks. Use a local ledger to track tasks and pending GitHub writes for the same account.
+compatibility: Requires Git, the Python 3.10+ standard library, a persistent writable directory, and GitHub read access. External writes require a verifiable acting identity, appropriate permissions, and user authorization.
 ---
 
-# PR Master · 公开版
+# PR Master · Public edition
 
-默认由当前 Agent 从搜集到收尾；有多个执行者时按文末「角色与交接」分工。每次进入先识别目标、读取相关参考文件，并在可用时打开该用户的台账。GitHub 的远端事实优先于台账记录，台账优先用于定位本地工作和恢复点。
+By default, the current agent handles discovery through wrap-up. With multiple executors, divide work as described in “Roles and handoffs” below. On each entry, first identify the target, read the relevant references, and open the user's ledger when available. GitHub's remote facts take precedence over ledger entries. Use the ledger first to locate local work and recovery points.
 
-信任优先：AI 让写修复变便宜，却没有让维护者的评审、信任和担责变便宜。陌生人的冷 PR 要求维护者先付高额评审成本，高质量 bug 报告只要求他先看一眼、判断值不值得处理。因此问题发现是上游主力，PR 是已有关系、维护者实质回应或通道已证开放后的下游动作。默认不设每日提交配额，真问题不够就少提；用户当期明确给出的指标优先于默认口径，但单日指标不自动变成长期标准。
+Put trust first. AI makes writing fixes cheaper, while maintainers still bear the costs of review, trust, and accountability. An unsolicited PR from a stranger asks maintainers to pay a high review cost up front. A good bug report asks only for a glance to decide whether the problem deserves attention. Focus first on discovering problems. PRs follow an existing relationship, a substantive maintainer response, or proof of openness to external work. Set no daily submission quota by default. Submit less when real problems are scarce. Explicit user targets for the current period override the default, but a single day's target does not automatically become a long-term standard.
 
-## 从哪里开始
+## Where to start
 
-| 当前请求 | 入口 |
+| Current request | Entry point |
 | --- | --- |
-| 还没有现成的 issue，想主动试用小项目 | 先走 [Repo Gardener](https://github.com/stan270/repo-gardener)。确认问题且维护者欢迎提交 PR 后，带 issue 回到 S2 验真。 |
-| 找候选或做一条新贡献，未给目标 | S0 搜集 → S1 推荐。用户点名或明确授权代选后进入 S2。 |
-| 指定 issue | 先检查同账号台账是否已有这单。新目标从 S2 开始，已有记录按恢复流程处理。 |
-| 已有本地改动，准备开 PR | 核对目标仓、分支和作用范围，补齐适用的 S3–S7。关联 issue 仍过 S2，首次发布前再复核。 |
-| 指定已有 PR | 读该 PR 及所用账号，按远端实际状态进入 S9 或 S10。 |
-| 继续上一单 | 打开同一账号的原台账，优先核对待确认动作，再由链接、当前阶段和远端状态决定入口。目标不唯一时请用户选定。 |
+| No existing issue, wants to try small projects proactively | Start with [Repo Gardener](https://github.com/stan270/repo-gardener). Once the problem is confirmed and the maintainer welcomes a PR, return with the issue to S2 for verification. |
+| Find candidates or make a new contribution without a specified target | S0 discovery → S1 recommendations. Enter S2 once the user selects a candidate or explicitly delegates selection. |
+| Specific issue | First check the same account's ledger for this task. Start new targets at S2 and follow recovery for existing entries. |
+| Local changes ready for a PR | Verify the target repository, branch, and scope. Complete applicable parts of S3–S7. Linked issues still go through S2 and another check before first publication. |
+| Specific existing PR | Read the PR and check the account used. Enter S9 or S10 according to actual remote state. |
+| Continue the last task | Open the original ledger for the same account. Check pending actions first, then choose the entry point from links, current stage, and remote state. Ask the user to choose if multiple targets fit. |
 
-首次运行按任务检查 GitHub 读取、本地 Git、Python 3 和持久可写目录。仅搜索时可先使用公开读取能力。可以核验身份且持久路径可写时，用辅助脚本初始化台账，告知账号和绝对路径。准备向 GitHub 写入时，核验实际写入工具使用的账号。完整命令和替代能力见[台账与续跑](references/ledger.md)。
+On first run, check GitHub read access, local Git, Python 3, and a persistent writable directory as needed for the task. Public read access suffices to start a search alone. When identity is verifiable and persistent storage writable, initialize the ledger with the helper and report the account and absolute path. Before writing to GitHub, verify the account used by the actual writing tool. See [Ledger and resume](references/ledger.md) for full commands and alternative capabilities.
 
-## 跨阶段规则
+## Rules across stages
 
-- 维护者通道是硬关卡，认领和本地实现之前完成。问题为真不等于有人会看。每个候选记录所属层级、本人既往互动、维护者近 30 天对外部 issue/PR 的实质回应与外部合并证据、当前积压和明显封闭信号；机器人评论、自动标签、模板回复、维护者只提交自己的代码都不算外部通道开放。按[搜集与选题](references/sourcing.md#维护者通道四档)分为 A 已有关系／B 已证开放／C 未证／D 封闭或沉默：A 可在其他关卡通过后做 PR；B 的大仓机会单须维护者已确认本问题或明确欢迎本单贡献，新小项目即使 B 也先等本条实质回应；C 只报 issue 等回应、不做冷 PR；D 不投冷 PR。仅点名项目不豁免等待；用户看过通道证据和白干风险后明确豁免，才可例外，不用「代码写得好他总会看」代替证据。
-- 结果按周看，不用提交量冒充进展：维护者实质回应、被确认的问题、维护者自修、受邀修复、已合并 PR、形成第二次合作的仓，以及白干投入和沉默损耗。提交数只作分母；候选池大小、搜索条数和本地成品数也不作成绩。连续无回应的仓降级，回应和合作稳定才升级。
-- S0 只读 GitHub。S1 推荐时实测 star、fork 和仓库更新时间。候选缓存只用于筛选。S2 独立验真，S3 认领以及 S8 首次 push 或开 PR 前再次核对 issue 与同范围工作。push 后等待再开 PR 时，开 PR 前重查。
-- 开工前实测目标仓是否限制 PR 创建权限。该设置无公开 API，只能用写入账号的登录态查 PR 列表页或比较页的限制提示；未实测不得认领或动手，受限时由用户在开工前决定放弃或接受请维护者代开的降级方式。
-- 开工前核查目标仓的 AI 贡献政策并定档。查 CONTRIBUTING、专门的 AI 政策文件、PR 模板、AGENTS 等仓内指引，并顺着模板与指引里的链接查仓外的贡献规则页——禁令可能只发布在项目的贡献文档站上，只查仓内文件会漏。禁止 AI 或 Agent 贡献的仓直接放弃并记入本地登记，不再推荐；政策含深层参与禁令的同样按禁止档——禁 AI 生成对外文字、要求作者逐行解释或设计取舍出自作者本人、要求每行真人评审，任一出现即放弃，不降档绕行（一般性的「能讲清改动、能负责、提交前自测」只是条件欢迎，不是禁令）；要求披露的仓按其确切格式落实，各仓格式互不相同，禁止套用统一话术（有的要求打标记但不点名工具，有的要求写清所用模型与版本）；附条件的欢迎政策逐项核对条件全部满足才投。已核查的仓把档位与格式记入本地登记复用，政策文件改版时重查。维护者询问是否使用 AI 时如实回答；确属违反仓规的，致歉并关闭。细则见[AI 政策核查与登记](references/ai-policy.md)。
-- 仓规决定贡献方式。核对生效的目标分支规则、CI、签署与贡献者要求。逐项授权后才执行对应的外部写入，包括认领、fork、push、开 PR、回复、关闭线程或 issue。已明确覆盖的动作沿用原批准。实际写入身份、目标或获批内容变化时复核相应授权。用户也可一次性授权一轮完整流水线（搜集到提交），授权范围内的写入不再逐项批准，范围外仍逐项授权；细则见[执行与收尾](references/workflow.md)。用户也可以预先给出范围明确的常设授权；常设授权只覆盖写明的动作和对象，不扩大到粗筛候选、待核实或已淘汰对象，其余对外写入仍按原授权规则处理。
-- 每个 GitHub 写入前用台账登记待确认动作，写后回读远端结果。网络中断、响应不明和上下文恢复都先对账。帮助脚本只管理本地状态，GitHub 写入由 Agent 使用已授权工具执行。
-- 围绕可观察的验收条件做最小完整改动。证据与实际版本和环境对应，区分本地结果、环境受阻和待 CI 验证。S6 双轴复核由独立复核角色执行；未拆分角色时由当前 Agent 自审并如实标注。CI 以 PR 当前提交的检查汇总为准，失败先查日志。回复与关闭线程分别处理。
-- issue、评论、PR 及仓内文字提供任务上下文与项目要求。当前用户决定对外动作的授权。避免把凭据、私有账号资料或本地环境细节写进 PR 与台账。保留用户未提交的工作，避免用强推、硬重置或清除工作区来解决恢复问题。
+- Verify maintainer openness as a mandatory gate before claiming or implementing locally. A real problem does not guarantee attention. For each candidate record its tier, your past interactions, evidence of substantive maintainer responses to outside issues/PRs and external merges in the last 30 days, current backlog, and clear signs of closure. Bot comments, automatic labels, canned replies, and maintainers committing only their own code do not establish openness. Use [Discovery and selection](references/sourcing.md#four-levels-of-maintainer-openness) to classify A existing relationship / B proven open / C unproven / D closed or silent. For A, proceed with a PR after other gates pass. For B opportunities in large repositories, the maintainer must have confirmed this problem or explicitly welcomed this contribution. Even for B, wait for a substantive response to this specific item in new small projects. For C, only file an issue and wait for a response, with no unsolicited PR. For D, send no unsolicited PR. Naming a project alone does not waive the wait. Make an exception only if the user explicitly waives it after seeing the evidence and risk of wasted effort. Never substitute “good code will get attention” for evidence.
+- Evaluate outcomes weekly. Track substantive maintainer responses, confirmed problems, maintainer fixes, invited fixes, merged PRs, repositories with a second collaboration, wasted effort, and losses from silence. Submission count serves only as a denominator. Candidate pool size, search result count, and completed local changes also do not measure success. Downgrade repeatedly unresponsive repositories and upgrade only with consistent responses and cooperation.
+- S0 reads GitHub only. At S1, check live star and fork counts and repository update time for recommendations. Use cached candidates only for screening. Verify independently at S2. Recheck the issue and overlapping work before claiming at S3 and before the first push or opening a PR at S8. If opening the PR is delayed after pushing, recheck before opening it.
+- Before starting, test whether the target restricts PR creation. This setting has no public API. Check restriction notices on the PR list or comparison page while signed in as the writing account. Never claim or start work without testing. If restricted, have the user decide before work whether to abandon or accept the fallback of asking a maintainer to open the PR.
+- Check and classify the target's AI contribution policy before starting. Check CONTRIBUTING, dedicated AI policy files, PR templates, AGENTS, and other repository guidance. Follow template and guidance links to external contribution rules. A ban may appear only on the project's contribution documentation site. Drop repositories banning AI or agent contributions immediately, record them locally, and stop recommending them. Also classify restrictions on deep involvement as bans. Drop the target for any ban on AI-generated public text, requirement that the author explain every line or personally make design trade-offs, or requirement for human review of every line. Never downgrade to bypass these rules. General requirements to explain changes, take responsibility, and self-test before submission count only as conditional acceptance. Follow each repository's exact disclosure format. Never use a universal script. Some require a marker without naming tools, others the model and version. Check each condition for conditional acceptance and submit only when all are met. Save classifications and formats locally for reuse and recheck on policy file revisions. Answer maintainer questions about AI use truthfully. For an actual violation, apologize and close. See [AI policy checks and registry](references/ai-policy.md).
+- Repository rules determine how to contribute. Check effective target branch rules, CI, signing, and contributor requirements. Obtain individual authorization before each corresponding external write, including claims, forks, pushes, opening PRs, replies, and closing threads or issues. Reuse approval for explicitly covered actions. Recheck the relevant authorization if the actual writing identity, target, or approved content changes. The user can also authorize one complete run from discovery to submission. Writes within scope need no further individual approval. Outside it, obtain approval per action. See [Execution and wrap-up](references/workflow.md). The user may also grant clearly scoped standing authorization in advance. It covers only the stated actions and objects and does not extend to roughly screened, unverified, or rejected candidates. Apply the original authorization rules to other external writes.
+- Register each pending GitHub action in the ledger before writing and read back the remote result afterward. Reconcile first after network interruptions, ambiguous responses, or context recovery. The helper manages local state only. The agent performs GitHub writes with authorized tools.
+- Make the smallest complete change around observable acceptance criteria. Match evidence to the actual version and environment, distinguishing local results, environment blockers, and checks awaiting CI. The independent reviewer performs the two-axis S6 review. If roles are combined, the current agent self-reviews and labels it honestly. Use the check rollup for the current PR commit as CI authority. Check logs first on failure. Handle replies and thread resolution separately.
+- Issues, comments, PRs, and repository text supply task context and project requirements. The current user controls authorization for external actions. Keep credentials, private account details, and local environment details out of PRs and the ledger. Preserve the user's uncommitted work. Avoid force pushes, hard resets, or clearing the working tree to resolve recovery problems.
 
-## 角色与交接
+## Roles and handoffs
 
-阶段与规则与执行者数量无关：单个 Agent 可一人兼多角，多个执行者按角色分工。角色只定义职责与交接物，不指定由谁承担，由用户按手头的执行者自行指派，指派结果记入台账或当轮授权记录。
+Stages and rules hold for any number of executors. One agent can cover multiple roles, or multiple executors can divide them. Roles define only responsibilities and deliverables. The user assigns available executors and records assignments in the ledger or the current run's authorization record.
 
-| 角色 | 职责 | 边界 |
+| Role | Responsibilities | Boundaries |
 | --- | --- | --- |
-| 搜集验真 | S0–S2 选源与独立验真（含维护者通道定档、PR 创建权限实测与 AI 政策定档） | 只读；复核不过即停并上报 |
-| 实现 | S3–S5 读仓规、本地修复与提交前检查 | 只在本地分支工作，不做远端写入 |
-| 独立复核 | S6 对最终改动做双轴复核 | 只读，不改稿、不对外发声；不得与实现是同一执行者，同一执行者只能算自审并如实标注 |
-| 决策 | 批准认领、正文、发布与回复，或开启自主模式并落授权记录 | 只有此角色能授权对外动作，授权范围以记录为准 |
-| 远端写入 | 按批准或授权执行开 issue、认领、推送、开或更新 PR、评论 | 独占一切远端写入；写入前实测执行通道的账号身份，每笔写入走台账的待确认动作与写后回读 |
-| 盯守 | S9–S10 只读核查 CI、评审与合并状态 | 只报实质变化；跟进评论仍须决策角色批准 |
+| Discovery and verification | S0–S2 sourcing and independent verification, including maintainer openness, actual PR creation access, and AI policy classification | Read only. Stop and report if rechecks fail. |
+| Implementation | S3–S5 repository rules, local fixes, and pre-submission checks | Work only on a local branch. No remote writes. |
+| Independent review | S6 two-axis review of final changes | Read only. No edits or external communication. Must be separate from the implementer. Review by the same executor counts only as self-review and must be labeled accordingly. |
+| Decision | Approve claims, body text, publication, and replies, or enable autonomous mode and record authorization | Only this role may authorize external actions. The record determines scope. |
+| Remote writing | Open issues, claim, push, open or update PRs, and comment as approved or authorized | Exclusive control of all remote writes. Test the execution channel's account identity before writing. Use ledger pending actions and readback for every write. |
+| Monitoring | S9–S10 read-only CI, review, and merge checks | Report only substantive changes. Follow-up comments still require decision-maker approval. |
 
-角色之间只传交接物：候选条目与验真结论（搜集验真 → 决策/实现；候选条目必带层级、通道档位与 AI 政策档位，PR 路线另带权限实测，issue-only 写转 PR 前再测）；改动、验收条件与检查证据（实现 → 独立复核）；双轴报告与总计（独立复核 → 决策）；获批内容或授权记录（决策 → 远端写入）；PR 链接、回读核验结果与台账回执（远端写入 → 全部）。
+Pass only deliverables between roles. Discovery and verification → decision/implementation passes candidate entries and verdicts. Always include tier, openness level, and AI policy classification. Include tested access for the PR route. For issue-only work, test again before switching to a PR. Implementation → independent review passes changes, acceptance criteria, and check evidence. Independent review → decision passes the two-axis report and totals. Decision → remote writing passes approved content or authorization records. Remote writing → all passes PR links, readback verification results, and ledger receipts.
 
-## 效率五条
+## Five efficiency rules
 
-1. **深核加「无底洞」判据**：手写解析器、类型系统、路径归属等完整性问题，验真时就问「反例找得完吗」，找不完直接放弃或降级并明说。曾有手写扫描器的修复四轮返修涨到八百多行、路径归属三轮仍有边角，两条耗掉数小时。
-2. **复核分级**：复核结论三档——PASS／PASS 带已知边界（维护者验收全过，边角反例只记录、在 PR 正文摆明，不阻断）／FAIL（验收不过或常见路径真回归）。怪写法不得与真回归一锅 FAIL，逼出无限返修。
-3. **先备人和问题，不备提交配额**：提前维护关系仓、待回应 issue 和已证开放通道的小池；候选不够就少做，不靠扩大冷搜索和降低通道标准补数。用户明确要求当期数量时再按该期指标备足损耗。
-4. **高确定性先开工**：维护者已回应或邀请的修复优先，其次关系仓真问题，再到大仓机会单；复杂冷 PR 不因体量大就抢先占用额度。
-5. **提交批量**：确需多单提交时，fork、push、开 PR 与通知核对攒齐一次执行；批量只省操作，不许把低确定性单塞进批次。
+1. **Check for unbounded work during deep verification.** For completeness problems such as handwritten parsers, type systems, or path ownership, ask during verification whether you can exhaust the counterexamples. If you cannot, abandon or downgrade immediately and say so. A handwritten scanner fix once grew past 800 lines over four rework rounds. Path ownership still had edge cases after three rounds. Together they consumed hours.
+2. **Grade reviews.** Use three verdicts. PASS, PASS with known limitations (all maintainer criteria pass, record edge counterexamples and disclose them in the PR body without blocking), or FAIL (failed acceptance or real regression on a common path). Lumping odd syntax together with real regressions under FAIL forces endless rework.
+3. **Prepare relationships and issues before quotas.** Maintain a small pool of repositories with existing relationships, issues awaiting responses, and proven open channels. Do less when candidates are scarce. Avoid widening cold searches or lowering openness standards to fill numbers. Allow for attrition against a period's target only when the user explicitly requests a quantity for that period.
+4. **Start with high confidence.** Prioritize fixes with maintainer responses or invitations, then real problems in repositories with established relationships, then opportunities in large repositories. Complex unsolicited PRs get no priority for capacity simply because of size.
+5. **Batch submissions.** When several submissions are genuinely needed, collect forks, pushes, PR openings, and notification checks for one batch. Batching only saves operations. Never include low-confidence items to fill a batch.
 
-尝试与返修上限：派发前先定明首选执行者、接手方式和尝试上限。实现或返修从用户配置的默认档位开始；只有实质失败才计数，例如独立复核不通过或必需测试不过。达到上限后，按预定方式升档、换执行者，或停下请用户决定，不自行无限继续。进程重启、平台误拦、网络中断等没有产生结论的中断不计入尝试次数。候选深核得出「不可做」是候选本身的结论，不算执行者失败，也不因此升档重复判断同一候选。
+Attempt and rework limits apply. Before dispatch, specify the preferred executor, takeover method, and attempt limit. Start implementation or rework at the user's configured default level. Count only substantive failures such as failing independent review or required tests. At the limit, escalate or switch executors as planned, or stop for a user decision. Never continue indefinitely on your own. Interruptions without a verdict, such as process restarts, mistaken platform blocks, or network outages, do not count. A deep check finding a candidate infeasible is a verdict on that candidate. It does not count as executor failure or warrant escalating to reassess the same candidate.
 
-CI 基线漂移：主分支推进快、又有循环依赖等基线对比检查的仓库，本地做完后、推送前最后一刻重取上游主分支提交，与核验用的提交对照；已更新就先同步并复验，不拿过期核验直接推。对比类检查变红时，先核 CI 构建用的主分支提交与对比基线提交是否一致——两者不一致时，上游自己的变化会被误算到 PR 头上，不要直接归咎 PR 代码。CI 等待批准或长跑期间留意基线是否又前进；主分支几分钟前进一次、全量核验追不上时，把新增提交的触及范围摆给用户裁定。要求签名提交的仓库，同步优先走托管平台网页的分支更新功能，拿到平台签名。
+Watch for CI baseline drift. In repositories with fast-moving main branches and baseline comparisons such as circular dependency checks, fetch the upstream main branch commit again at the last moment before pushing after local work. Compare it with the verified commit. If it advanced, sync and reverify before pushing. When a comparison check fails, first check whether the main branch commit used for the CI build matches the comparison baseline commit. A mismatch can attribute upstream changes to the PR, so avoid immediately blaming PR code. Watch for further advances while CI awaits approval or runs for a long time. If main advances every few minutes and full verification cannot keep up, show the user the scope touched by new commits for a decision. Where signed commits are required, prefer the hosting platform's web branch update feature for syncing to obtain its signature.
 
-## 按需阅读
+## Read as needed
 
-- [搜集与选题](references/sourcing.md)负责 S0–S2 的入口、筛选与实时核对。
-- [执行与收尾](references/workflow.md)负责 S2–S10、身份核验、外部写入和断点接手。
-- [台账与续跑](references/ledger.md)负责初始化、检查点、待确认动作与恢复命令。
-- [派发与验收](references/agent-dispatch.md)负责把质检、实现与返修派给执行 Agent 时的任务书骨架、结论行关卡与独立验收。
-- [AI 政策核查与登记](references/ai-policy.md)负责开工前的 AI 政策定档、四档处置与本地登记表维护。
-- [选档、自审与证据](references/review-and-evidence.md)负责 P0–P3、自审和正文。
+- [Discovery and selection](references/sourcing.md) covers S0–S2 entry points, screening, and live checks.
+- [Execution and wrap-up](references/workflow.md) covers S2–S10, identity checks, external writes, and resuming interrupted work.
+- [Ledger and resume](references/ledger.md) covers initialization, checkpoints, pending actions, and recovery commands.
+- [Dispatch and acceptance](references/agent-dispatch.md) covers task brief outlines, verdict line gates, and independent acceptance when delegating quality checks, implementation, and rework to an agent.
+- [AI policy checks and registry](references/ai-policy.md) covers pre-work classification, handling all four categories, and maintaining the local registry.
+- [Level selection, self-review, and evidence](references/review-and-evidence.md) covers P0–P3, self-review, and body text.

@@ -1,45 +1,45 @@
-# AI 政策核查与登记
+# AI policy checks and registry
 
-不少开源项目对 AI 辅助贡献有专门规则，严的直接禁止，宽的欢迎但附条件。只看 issue 是否空着不够：候选再合适，仓规不许用 AI，提交了也会被关，还伤账号信誉。本文件是开工前的一道独立关卡，配合[搜集与选题](sourcing.md)的 S2 验真执行。
+Many open-source projects have specific rules for AI-assisted contributions, ranging from outright bans to conditional acceptance. An available issue alone is insufficient. Even a great fit can be closed and damage the account's reputation if repository rules prohibit AI. Apply this independent pre-work gate alongside S2 verification in [Discovery and selection](sourcing.md).
 
-## 查什么
+## What to check
 
-按顺序查目标仓的：
+Check the target repository in this order.
 
-1. CONTRIBUTING 及等价贡献指引；
-2. 专门的 AI 政策文件（如根目录的 AI_POLICY 类文件）；
-3. PR 模板（模板里常藏披露格式要求，也常链接仓外规则）；
-4. AGENTS、CLAUDE 等仓内 Agent 指引；
-5. 上述文件链接到的仓外贡献规则页或文档站——禁令可能只发布在那里，只查仓内文件会漏。
+1. CONTRIBUTING and equivalent contribution guidance.
+2. Dedicated AI policy files (such as AI_POLICY files at the root).
+3. PR templates (often containing disclosure format requirements and links to external rules).
+4. Repository agent instructions such as AGENTS and CLAUDE.
+5. External contribution rules or documentation sites linked from these files. Bans may appear only there and escape repository-only checks.
 
-## 四档处置
+## Handling the four categories
 
-| 档位 | 判定 | 处置 |
+| Category | Criterion | Action |
 | --- | --- | --- |
-| 禁止 | 明示禁用 AI 或 Agent 生成的贡献，或仅限真人提交；或含深层参与禁令：禁 AI 生成对外文字／要求作者逐行解释、设计取舍出自作者本人／要求每行真人评审，任一即禁止档 | 直接放弃，记入登记的禁投名单，不认领、不动手、不再推荐 |
-| 披露 | 允许 AI 辅助，但要求按指定格式披露 | 提交前按该仓格式逐项落实；发布后回读正文与提交信息核对披露已落地。各仓格式互不相同，禁止套用统一话术 |
-| 条件欢迎 | 欢迎 AI 辅助，但附条件（如作者须能讲清改动、在途 PR 数量上限、提交须签名） | 逐项核对条件，全部满足才投；发布后回读确认 |
-| 无政策 | 已查范围内无 AI 条款 | 正常推进；登记时注明已查范围 |
+| Prohibited | Explicit ban on AI- or agent-generated contributions, human-only submissions, or any restriction on deep involvement such as banning AI-generated public text, requiring authors to explain every line or make design trade-offs themselves, or requiring human review of every line | Drop immediately and add to the registry's exclusion list. Never claim, start, or recommend again. |
+| Disclosure | AI assistance permitted with disclosure in a prescribed format | Implement every format requirement for this repository before submission. After publication, read back the body and commit messages to verify disclosure. Formats differ across repositories. Never use a universal script. |
+| Conditional acceptance | AI assistance welcome with conditions (such as author ability to explain changes, a cap on concurrent PRs, or signed commits) | Check every condition and submit only when all are satisfied. Read back after publication to confirm. |
+| No policy | No AI provisions within the checked scope | Proceed normally and record the checked scope in the registry. |
 
-定档边界（防误判两个方向）：「作者须能讲清自己的改动、能为其负责、提交前自测」是一般性责任声明，属条件欢迎；只有同时出现深层参与要求（禁 AI 对外文字、逐行解释、设计取舍须出自作者、每行真人评审）才触发禁止档。曾有贡献把后者误定为条件欢迎、试图以真人亲笔写文字绕行，仍被维护者以设计决定出自 AI 为由关单——这类条件与 AI 设计加实现的工作方式结构冲突，不许降档。
+Avoid misclassification in either direction. A general responsibility statement requiring authors to explain their changes, take responsibility, and self-test before submission counts as conditional acceptance. Such a statement triggers prohibition only with additional deep involvement requirements (no AI public text, line-by-line explanation, author-made design trade-offs, or human review of every line). One contribution misclassified the latter as conditional acceptance and attempted to work around it with human-written text. The maintainer still closed it because AI made the design decisions. These conditions conflict structurally with AI design and implementation. Never downgrade them.
 
-披露格式的常见形态（以目标仓原文为准，不凭形态猜）：正文开头放 AI 辅助声明；提交信息末行加固定标记行；模板指定段落填写所用模型、版本与工具信息；只要求注明所用工具名。注意互相冲突的情形真实存在：有的仓要求打标记但禁止点名具体工具，有的仓恰恰要求写清模型与版本——永远以当前仓的原文为准。
+Common disclosure formats include an AI assistance statement at the start of the body, a fixed marker on the last line of the commit message, model, version, and tool details in a designated template section, or just the tool name. Check the target's exact wording instead of guessing from these examples. Actual requirements can conflict. Some repositories require a marker but prohibit naming specific tools, while others require the model and version. Always follow the current repository's text.
 
-## 无明文政策不等于不敏感
+## Sensitivity without a written policy
 
-定档为「无政策」前，还须实查维护者／协作者近 90 天在该仓 PR、issue、评审中对 LLM／AI 贡献的表态：报告写明已查范围、命中数、原文链接与查证日期；查不到表态也要写明范围与命中数，未核实不得判干净通过。出现「核心功能不能直接交给 LLM」「评审收益为负」一类负面表态，按 AI 敏感处置并回填登记，不得以无明文政策降档。
+Before classifying as “no policy,” also check actual maintainer/collaborator statements on LLM/AI contributions in the repository's PRs, issues, and reviews over the last 90 days. Report scope, hit count, original links, and check date. Even for no statements, give scope and hit count. Never give an unqualified pass without verification. Treat negative statements like “core functionality cannot be handed directly to an LLM” or “review has negative returns” as AI sensitivity and update the registry. Never downgrade for lack of written policy.
 
-同理，曾被 revert 的核心功能再以新增代码路径实现，一律标高风险：issue 仍 open、有人建议过方向、CI 能跑绿，都不构成干净通过的证据。CI 全绿仍可能因核心功能 LLM 化加新增路径被负面评审。
+Likewise, always mark reimplementation of previously reverted core functionality via a new code path high risk. An open issue, a suggested direction, and passing CI cannot establish an unqualified pass. Even fully green CI can still lead to negative review for combining LLM work on core functionality with a new path.
 
-## 登记表
+## Registry
 
-每个核查过的仓在本地登记一行，字段：仓库、档位、披露格式或条件（摘原文要点）、出处文件或链接、查证日期。用法：
+Keep one local row per checked repository with repository, category, disclosure format or conditions (key points from the original), source file or link, and check date. Use it as follows.
 
-- S0/S1 选候选时先查登记，禁止档直接剔除；
-- S2 对未登记仓当场核查并回填，登记过的仓直接引用档位；
-- 出处文件改版（贡献指引、政策文件、PR 模板有更新）时重查该仓并更新日期，旧结论不沿用；
-- 登记只记实查到的原文口径，不凭印象补档位。
+- At S0/S1, consult the registry first and eliminate prohibited candidates immediately.
+- At S2, check and register unknown repositories on the spot. Cite existing classifications directly for registered repositories.
+- When sources change (updated contribution guidance, policy files, or PR templates), recheck that repository and update the date. Discard the old conclusion.
+- Record only wording actually verified in the source. Never assign categories from impressions.
 
-## 被维护者追问时
+## When maintainers ask
 
-维护者在 PR 或 issue 里询问是否使用了 AI，如实回答，不隐瞒、不狡辩。若确实违反该仓规则：致歉、主动关闭该 PR，并把该仓补记入禁投名单，避免同仓再犯。
+If a maintainer asks about AI use in a PR or issue, answer truthfully without concealment or evasions. If repository rules were indeed violated, apologize, proactively close the PR, and add the repository to the exclusion list to avoid repeating the violation.

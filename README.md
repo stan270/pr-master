@@ -124,9 +124,9 @@ npx --yes skills add https://github.com/stan270/pr-master/tree/v0.3.0/skills/pr-
 
 The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledger.json` by default. Before an approved GitHub write, the agent checks the account, target, and authorization and records the pending action. After an interruption, it checks GitHub before retrying. To resume, invoke `pr-master` in your client and ask to continue your last PR, or provide a PR link or ledger path. [Ledger guide](https://github.com/stan270/pr-master/blob/main/skills/pr-master/references/ledger.md)
 
-## 中文快速开始
+## Optional Chinese setup guide
 
-在 Codex 中安装后，输入 `$pr-master 帮我找一个适合做的开源文档 issue，核对有没有人接手或已有 PR，给我证据链接和核查时间。只读 GitHub。` 已有目标可以直接贴 issue 链接。接续上一单可以贴 PR 链接或台账路径。 [中文使用说明](https://github.com/stan270/pr-master/blob/main/skills/pr-master/README.md)
+[中文使用说明](skills/pr-master/README.zh-CN.md)
 
 ## License and archive
 

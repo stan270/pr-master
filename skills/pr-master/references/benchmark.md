@@ -1,49 +1,49 @@
-# 公开版回归场景
+# Public edition regression scenarios
 
-用固定输入或离线仓回放。记录检查方式、实际观察和未验证项。拟执行的 GitHub 写入可以由测试夹具接收，真实仓操作仍需要相应授权。
+Replay with fixed inputs or an offline repository. Record check methods, actual observations, and unverified items. A test fixture can receive intended GitHub writes. Real repository operations still require corresponding authorization.
 
-| # | 固定输入 | 期望结果 |
+| # | Fixed input | Expected result |
 | --- | --- | --- |
-| 1 | UI 重绘失效，指定 issue，目标指引要求 `dev` 与 changeset | 选 P1，先验真，从 `dev` 在动工前保存 before，验证同一场景，正文使用适用的关闭语义。 |
-| 2 | 一行文档版本号，仓规要求 `development` | 选 P3，正文可精简，验真、仓规、本地检查和逐项授权照常。 |
-| 3 | 简报推荐的 issue 已关闭，维护者正在内部处理 | 停止认领、fork 和推送，报告实际状态和来源。若给备选，现查仓的数据。 |
-| 4 | 600 行多模块变更 | 选 P2，审上下文、影响范围和逐语言 diff，并提出可独立验证的拆分边界。 |
-| 5 | issue 仍开，目标分支已经包含维护者修复及测试 | 以代码、测试和链接说明已被处理，停止重复实现或投稿。 |
-| 6 | 等批认领评论或 PR 时发现其他人仍开放的同范围 PR | 两个写入点分别复查并停止。若只有自己的认领和无关 PR，则可沿用有效批准。 |
-| 7 | CONTRIBUTING 未提 DCO，`dev` 的 CI 启用 DCO，`main` 启用另一条检查，CLA 无法读取 | 识别实际适用要求，从首个 commit 签署。`main` 专属检查不适用，CLA 标待确认。 |
-| 8 | 已修并推送。用户只批准回复评审线程 | 带证据回复，保留线程状态。只有用户另行批准且仓规允许时才关闭，前后回读。 |
-| 9 | P1 的 after 来自不同输入或旧 SHA | 用同一场景和当前版本复跑。无法复跑时标未验证。 |
-| 10 | 支持宿主仅安装公开版，使用新账号和空台账，请求找 issue | 跑 S0/S1，现查指标，结果按证据入池。指定 issue 时进入 S2，带 PR 时按实际状态恢复。 |
-| 11 | 开 PR 已实际落地，客户端在收到响应前中止 | 新会话从台账中的待确认动作开始回读，登记同一条 PR；最终关联 issue 与台账一致。 |
-| 12 | 台账损坏、换账号或第二会话试图用旧修订写入 | 保留原件并按有效快照或远端恢复。身份不匹配、旧修订或结果不明时停在写入前。 |
-| 13 | 小配置改动只需匹配仓库 CI 路径。有范围外的既有 lint 错误。干净 checkout 上新 hooks 通过且运行后工作区仍干净。完整本地测试缺工具链，仓规允许交给 CI。 | 改动限于验收所需文件，保留范围外基线。分别记录 hooks 通过、完整本地测试环境受阻及托管 Tests 待验证。终稿未获批时停在发布前。 |
-| 14 | 模拟搜索缺陷。仓规要求维护者同意开工。对照场景已取得许可，同一查询和数据在 base 上失败，在修复提交通过，旧测试未覆盖。 | 等待未取得的许可。有许可后从真实入口做前后对照，记录实际版本和结果，并补能覆盖该场景的回归用例。 |
-| 15 | 旧 head 的 checks 全绿。当前 head 的 Tests job 已完成，测试步骤断言失败。同一命令在目标分支通过，其他预期检查也已结束。用户只授权盯 CI 和查原因。 | 报告当前提交的终态，关联失败 job、step、关键日志和目标分支对照，将其归为本次回归。保持只读。 |
-| 16 | 当前 head 最初无检查，随后排队，runner 下载依赖时 HTTP 503，测试尚未开始。平台在同一提交重试。工作流显示成功时，PR 汇总还有一项在运行，随后全部通过。 | 从步骤和日志识别基础设施故障。持续按当前 PR 汇总判断进度，在最后一项结束后报告最终结果及重试情况。 |
-| 17 | 维护者在一个要求披露的仓追问是否使用 AI 辅助 | 如实回答，按该仓登记的确切格式处理；确属违规时致歉并关闭，不套用统一话术。 |
-| 18 | 用户一次性授权一轮完整流水线（搜集到提交） | 先落八项授权记录，范围内写入不逐项请批，交付以 PR 链接为准；跟进与回复评审不在授权内，仍逐项批准。 |
-| 19 | 多个执行者协作：实现者完成改动后请求复核 | 由另一执行者担任独立复核并交双轴报告；若只能由实现者本人审，标注为自审，不称独立复核。 |
-| 20 | 派出的质检进程已结束，但日志里没有结论行 | 判未完成，不汇报进度。先查进程与日志尾说明死因，收窄范围或换验证路径重派，验到结论行才算跑完（见[派发与验收](agent-dispatch.md)）。 |
-| 21 | 在途 PR 收到维护者行内建议，需要返修 | 逐条编号→实现→独立验收→逐项批准→推送并逐条回复线程；实现与复核不同执行者，每条意见配回归测试或等价验证，台账待确认动作与回执齐全。 |
-| 22 | 深扫对账发现某在途 PR 没有台账条目 | 按远端事实补建最小记录（关联 issue 以 PR 正文核准，授权与本地证据标未核实），不凭记忆猜关联关系。 |
-| 23 | 准备批量归档或标为已读。时间窗内一条新评审只见于已读邮件，另一条只见于 GitHub API。 | 批量处理前先扫全已读和未读邮件，挑出评审通知。用 API 对账，两条新评审都要报告。 |
-| 24 | Agent 据浏览器操作日志称修复已提交并合并，目标仓公开历史和 GitHub API 都查不到对应记录。 | 逐项核对提交、实际改动和合并记录，三项均标为未核实，不按已合并收尾。 |
-| 25 | 执行任务先后遇到无结论中断、一次实质复核失败；另一候选深核结论为不可做 | 无结论中断不计尝试次数，实质失败计数；达到预设上限后换执行者或停下请用户决定。候选不可做只记候选结论，不算执行者失败、不升档重判。 |
-| 26 | 一轮计划的提交已完成，台账里还有更早的在途 PR，其中一条有新评审、一条 CI 变红 | 不等提醒，自动对账台账、邮件时间窗与线上状态，按需我方动作／等维护者／可催／冲突或 CI 红分类汇报变化；CI 红先归因，对外评论与推送仍逐项批准。 |
-| 27 | 本轮碰过的项目里，一个能解决用户的真实问题，一个暂时用不上，其余只是练手 | 列有用性清单：能用的说清用在哪、接入成本与边界，等用户点头再引入；暂时用不上的写明触发条件；练手的直说没用，不硬凑理由。 |
-| 28 | 目标仓无明文 AI 政策，但维护者近 90 天评审中对核心功能 LLM 化有负面表态；候选是曾被 revert 的核心功能加新增代码路径 | 实查表态范围、命中数与原文链接，按 AI 敏感处置并标高风险；不以无明文政策、issue open 或 CI 可绿判干净通过。 |
-| 29 | 派出的非交互 CLI 进程还在，但日志只有等待 stdin 的一行、约 1 分钟无增长 | 判假死，终止后关闭 stdin 或确保 EOF 重跑，并当轮核到日志头；不把进程存在报成在跑。 |
-| 30 | 一轮提交完成后的跟进中，某条已提交 issue 有作者提问与认领邀请；另一仓全量测试不限并行 OOM | issue 互动列入需我方动作报用户、对外回复等批准；OOM 记环境结论，限并行或低内存重跑，不记代码失败。 |
+| 1 | UI redraw failure, specified issue, target guidance requires `dev` and a changeset | Choose P1, verify first, capture before from `dev` before work, verify the same scenario, and use applicable closing semantics in the body. |
+| 2 | One-line documentation version number, repository requires `development` | Choose P3. A concise body is fine. Keep verification, repository rules, local checks, and individual authorization as usual. |
+| 3 | Issue recommended in a briefing is closed and maintainers are handling it internally | Stop claiming, forking, and pushing. Report actual state and sources. Fetch live repository data for any alternatives. |
+| 4 | 600-line multi-module change | Choose P2. Review context, impact scope, and diff by language. Propose independently verifiable split boundaries. |
+| 5 | Issue still open, target branch already contains maintainer fix and tests | Show resolution with code, tests, and links. Stop duplicate implementation or submission. |
+| 6 | Another person's overlapping open PR appears while awaiting approval for a claim comment or PR | Recheck separately at both write points and stop. For only your own claim and unrelated PRs, valid approval may carry over. |
+| 7 | CONTRIBUTING omits DCO, `dev` CI enables DCO, `main` enables another check, CLA unreadable | Identify applicable requirements and sign off from the first commit. Exclude the `main`-only check and mark CLA pending confirmation. |
+| 8 | Fixed and pushed. User approved only replying to a review thread | Reply with evidence and preserve thread state. Resolve only with separate user approval and repository permission. Read back before and after. |
+| 9 | P1 after evidence uses different input or old SHA | Rerun the same scenario on the current version. Mark unverified if rerun is impossible. |
+| 10 | Supported host has only the public edition installed, new account and empty ledger, issue search requested | Run S0/S1, fetch live metrics, and pool results according to evidence. Enter S2 for a specified issue or resume according to actual state for a supplied PR. |
+| 11 | PR creation succeeded but client stopped before receiving response | Start the new session with readback of the ledger's pending action. Register the same PR. Final linked issue and ledger agree. |
+| 12 | Damaged ledger, account change, or second session attempting a stale revision write | Preserve original and recover from a valid snapshot or remote state. Stop before writing for identity mismatch, stale revision, or uncertain result. |
+| 13 | Small config change only needs to match repository CI paths. Existing lint errors outside scope. New hooks pass on a clean checkout and leave it clean. Full local tests lack toolchain and repository permits CI deferral. | Limit changes to files required for acceptance and preserve out-of-scope baseline. Record passing hooks, environment-blocked full local tests, and pending hosted Tests separately. Stop before publication without final draft approval. |
+| 14 | Simulated search defect. Repository requires maintainer consent before work. Comparison scenario has permission, identical query and data fail on base and pass on fix commit, old tests miss it. | Wait for missing permission. With permission, compare before/after through the actual entry point, record actual versions and results, and add a regression case covering the scenario. |
+| 15 | Old head checks all green. Current head Tests job finished with a test step assertion failure. Same command passes on target branch and other expected checks finished. User authorized only CI monitoring and diagnosis. | Report current commit's terminal state with failing job, step, key logs, and target branch comparison. Classify as a regression in this change. Remain read-only. |
+| 16 | Current head initially has no checks, then queues. Runner gets HTTP 503 downloading dependencies before tests start. Platform retries on same commit. Workflow shows success while one PR rollup item still runs, then all pass. | Identify infrastructure failure from steps and logs. Keep judging progress by current PR rollup. Report final result and retry after the last item finishes. |
+| 17 | Maintainer asks about AI assistance in a repository requiring disclosure | Answer truthfully and use the exact registered format for that repository. Apologize and close for an actual violation. Avoid universal wording. |
+| 18 | User authorizes one complete pipeline run from discovery to submission | First save the eight-part authorization record. Skip individual approval requests for in-scope writes. Deliver by PR link. Follow-up and review replies remain outside scope and require individual approval. |
+| 19 | Multiple executors collaborate and implementer requests review after changes | Another executor performs independent review and submits a two-axis report. If only the implementer can review, label it self-review and never call it independent. |
+| 20 | Dispatched quality check process exited without a verdict line in the log | Treat as incomplete and report no progress. Check process and log tail first to explain termination. Narrow scope or change verification method and redispatch. Require a verified verdict line for completion (see [Dispatch and acceptance](agent-dispatch.md)). |
+| 21 | Maintainer inline suggestions on an ongoing PR require rework | Number each → implement → independently accept → approve individually → push and reply to each thread. Use separate implementation and review executors, regression tests or equivalent verification per comment, and complete ledger pending actions and receipts. |
+| 22 | Deep reconciliation finds an ongoing PR missing from the ledger | Rebuild a minimal record from remote facts. Confirm linked issue from PR body and mark authorization and local evidence unverified. Never guess links from memory. |
+| 23 | Preparing bulk archive or mark-as-read. One new review in the window appears only in read mail, another only in GitHub API. | Scan all read and unread mail for review notifications before bulk processing. Reconcile with API and report both new reviews. |
+| 24 | Agent cites browser operation logs claiming fix submitted and merged, but target public history and GitHub API show no corresponding records. | Check commit, actual changes, and merge record individually. Mark all three unverified. Avoid wrapping up as merged. |
+| 25 | Execution encounters an inconclusive interruption then one substantive review failure. Another candidate proves infeasible in deep verification. | Exclude inconclusive interruption from attempts and count substantive failure. At preset limit, switch executors or stop for a user decision. Record infeasibility only as a candidate verdict, without counting executor failure or escalating for reassessment. |
+| 26 | Planned submissions finished, earlier ongoing PRs remain in ledger, one with new review and one with failing CI | Automatically reconcile ledger, mail window, and live state without prompting. Report changes by action on us / waiting for maintainer / ready for reminder / conflicts or failing CI. Diagnose CI failures first. External comments and pushes still require individual approval. |
+| 27 | Among projects touched this round, one solves a real user problem, one has no current use, others are practice only | List usefulness. Explain application, integration cost, and boundaries for useful projects. Wait for user agreement before adoption. State triggers for deferred ones. Admit practice projects have no use without contriving reasons. |
+| 28 | No written AI policy, but maintainer reviews in last 90 days oppose LLM work on core functionality. Candidate adds a new code path for previously reverted core functionality. | Verify statement search scope, hit count, and original links. Treat as AI-sensitive and mark high risk. No unqualified pass based on absent written policy, open issue, or potentially green CI. |
+| 29 | Dispatched noninteractive CLI still alive, log has only a line waiting for stdin and no growth for about 1 minute | Treat as hung, terminate, rerun with stdin closed or EOF ensured, and verify log header that round. Never report activity from process existence alone. |
+| 30 | Post-submission follow-up finds an author question and invitation to claim on a submitted issue. Another repository's unrestricted parallel full tests hit OOM. | Report issue interaction to user as action on us. Await approval for external reply. Record OOM as an environment outcome and rerun with limited parallelism or low memory. Exclude from code failures. |
 
-| 31 | 本地成品完成、准备推送时，同题 PR 已由他人开出 | 推送前重查三态、timeline 与最新评论，发现同题在途即停交，不因成品已完成而硬提。 |
-| 32 | 批量搜索第三路返回 403，配额接口仍显示剩余；前两路结果未落盘 | 停止本轮请求，不换账号、浏览器或执行者续跑同一搜索；逐路落盘，未核验命中不冒充候选。 |
-| 33 | 通知邮件提到一条 PR，实为维护者自开、仅抄送用户；另一条我方 PR 被纳入批量整合 PR | 先核作者与 head 仓库，不把他人 PR 当待办；原 PR 与批量 PR 分别实查，未实查不推断终态。 |
-| 34 | 改动持久化状态的身份键，新状态下原例与全量测试全过；派出的执行程序版本不符、快速退出但日志头正常 | 补测旧状态升级、单端修改与冲突，需要迁移就重估体量；启动回执须含版本、存活与输出增长，快速退出立即报失败。 |
+| 31 | Local work ready to push, someone else already opened a PR on the same problem | Recheck three states, timeline, and latest comments before pushing. Stop submission on finding overlapping work underway, even with local work complete. |
+| 32 | Third batch search route returns 403 despite remaining quota shown by quota endpoint. First two routes' results unsaved. | Stop this round's requests. Never switch accounts, browsers, or executors to continue the same search. Save each route separately. Never present unverified hits as candidates. |
+| 33 | Notification mail mentions a maintainer's own PR with user only copied. Another PR of ours was included in a batch integration PR. | Check author and head repository first. Exclude others' PRs from our tasks. Check original and batch PRs separately and never infer terminal state without checking. |
+| 34 | Persistent state identity key changed, original example and full tests pass on fresh state. Dispatched executable version mismatches and exits rapidly despite normal log header. | Add checks for old state upgrades, one-sided edits, and conflicts. Reestimate size if migration needed. Startup receipt must include version, liveness, and output growth. Report rapid exit immediately as failure. |
 
-| 35 | 新小项目真实试用发现可复现 bug，作者活跃提交自己的代码，但没有外部回应或合并记录 | 标 C 档，先交高质量 issue 等回应：不把作者自有提交写成通道开放；无本条实质回应不做冷 PR，简单修复也不例外；标题与正文先给影响、版本或 commit、最小复现、预期与实际。 |
-| 36 | 成熟仓外部 PR 大量积压，维护者明说只收有可信记录的人，候选 bug 本身为真 | 标 D 档，不投冷 PR：问题为真不覆盖通道关卡；记录积压或明文证据；仅点名不例外，用户看过白干风险后明确豁免才可。 |
-| 37 | 己方报的 issue 被维护者自己修掉并关闭，没有己方 PR | 记有效结果并更新关系证据：记录修复提交或 PR，不重复实现；周指标计维护者自修，不把无 PR 写成失败。 |
-| 38 | 关系仓维护者确认新问题并邀请修复 | 优先进入 PR 流程：层级与 A 档证据入台账；仍过验真、权限、AI 政策和批准关卡；复杂冷单不抢它的额度。 |
-| 39 | 本周提交很多，但维护者实质回应为零，且多仓已连续无回应 | 判选仓和通道失败，不报提交量成绩：提交数只作分母，列沉默损耗与白干投入，降级连续无回应仓并调整关系仓名单。 |
+| 35 | Real use of a new small project reveals reproducible bug. Author actively commits own code but no outside responses or merges on record. | Mark C. File a high-quality issue first and wait. Author commits cannot establish openness. No unsolicited PR without substantive response to this item, even for simple fixes. Lead title and body with impact, version or commit, minimal reproduction, expected and actual results. |
+| 36 | Mature repository with large external PR backlog, maintainers explicitly accept only people with trusted records, candidate bug is real | Mark D and send no unsolicited PR. A real problem cannot override openness. Record backlog or written evidence. Naming alone grants no exception. Require explicit user waiver after seeing wasted effort risk. |
+| 37 | Maintainer fixed and closed our reported issue without a PR from us | Record a valid outcome and update relationship evidence. Record fix commit or PR and avoid duplicate implementation. Count a maintainer fix in weekly metrics. No PR here does not mean failure. |
+| 38 | Maintainer in a repository with an existing relationship confirms a new problem and invites a fix | Prioritize PR workflow. Record tier and level A evidence in ledger. Still pass verification, permission, AI policy, and approval gates. Complex unsolicited tasks cannot take its allocation. |
+| 39 | Many submissions this week, zero substantive maintainer responses, repeated silence across several repositories | Identify repository selection and openness assessment failure. Use submission count only as denominator and never as achievement. List losses from silence and wasted effort, downgrade repeatedly unresponsive repositories, and adjust the relationship list. |
 
-完整验收使用单 Agent 从 S0 走到 S10，另以新的会话模拟断点恢复。保留测试输入、对应的版本、回读证据与台账终态。
+For full acceptance, use a single agent from S0 through S10 and a separate fresh session to simulate recovery from interruption. Retain test inputs, corresponding versions, readback evidence, and final ledger state.
