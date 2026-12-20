@@ -1,6 +1,6 @@
 # Third-party notices
 
-The root [MIT license](LICENSE) applies to original pr-master material. The sources below retain their own notices and license terms. The workflow documentation and templates are adapted for external contributors who work under their own GitHub identity and approve each public action.
+The root [MIT + NO CLAUDE license (MITNC-1.0)](LICENSE) applies to original pr-master material. The sources below retain their own notices and license terms. The workflow documentation and templates are adapted for external contributors who work under their own GitHub identity and approve each public action.
 
 ## MIT-licensed material
 

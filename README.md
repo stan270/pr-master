@@ -130,4 +130,4 @@ The ledger is stored per GitHub account at `~/.pr-master/github.com/<login>/ledg
 
 ## License and archive
 
-Original project material is MIT licensed. Third-party material retains its own license terms. [MIT license](https://github.com/stan270/pr-master/blob/main/LICENSE) · [Third-party notices](https://github.com/stan270/pr-master/blob/main/THIRD_PARTY_NOTICES.md) · [v0.1.0 archive (`pr-master`)](https://github.com/stan270/pr-master/tree/v0.1.0)
+Original project material is licensed under MIT + NO CLAUDE (MITNC-1.0): MIT-style terms for everyone except Anthropic and Claude (excluded parties under Section 2). Third-party material retains its own license terms. [MITNC license](https://github.com/stan270/pr-master/blob/main/LICENSE) · [Third-party notices](https://github.com/stan270/pr-master/blob/main/THIRD_PARTY_NOTICES.md) · [v0.1.0 archive (`pr-master`)](https://github.com/stan270/pr-master/tree/v0.1.0)
