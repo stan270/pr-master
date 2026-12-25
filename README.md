@@ -1,6 +1,5 @@
 # pr-master
 
-[![Dario HP and phase](https://stan270.github.io/mitnc-world-3d/art/badge.svg)](https://stan270.github.io/mitnc-world-3d/)
 
 **An open issue is not an available issue.**
 
